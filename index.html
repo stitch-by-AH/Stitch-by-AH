@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stitch by AH</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;padding:10px}
+.box{background:#fff;padding:15px;border-radius:10px;margin-bottom:15px;box-shadow:0 2px 5px #ccc}
+h2,h3{margin:5px 0 10px;color:#0b5ed7}
+input{width:100%;padding:10px;margin:5px 0 10px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box;font-size:16px}
+.row{display:flex;gap:10px}.row>div{flex:1}
+label{font-weight:bold;font-size:14px}
+.radio label,.check label{font-weight:normal;margin-right:15px}
+button{background:#0b5ed7;color:#fff;border:none;padding:12px;width:100%;border-radius:6px;font-size:16px;cursor:pointer;margin-top:8px}
+.green{background:#198754}.orange{background:#fd7e14}.purple{background:#6f42c1}
+.btn3{background:#dc3545;padding:6px;width:auto;font-size:13px}
+.card{border:1px solid #ddd;padding:10px;border-radius:8px;margin-top:10px;background:#fafafa}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>✂️ Stitch by AH</h2>
+<p style="margin:0 0 10px;color:#555">Tailor Naap Register</p>
+<input type="text" id="search" placeholder="🔍 Customer Name ya Serial No se search karein..." oninput="showCustomers()">
+<button class="green" onclick="downloadBackup()">⬇️ BACKUP DOWNLOAD KAREIN</button>
+<button class="orange" onclick="document.getElementById('restoreFile').click()">⬆️ RESTORE BACKUP</button>
+<input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreBackup(event)">
+<button class="purple" onclick="shareApp()">📤 YE APP SHARE KAREIN</button>
+</div>
+
+<div class="box">
+<h3>New Customer Add Karein</h3>
+<label>Auto Serial</label><input type="text" id="serial" readonly>
+<label>Customer Name *</label><input type="text" id="name" placeholder="Customer ka naam">
+<div class="row"><div><label>Mobile Number</label><input type="tel" id="mobile"></div><div><label>Reference Name</label><input type="text" id="reference"></div></div>
+
+<h3>Stitching Types</h3>
+<div class="radio">
+<label><input type="radio" name="stitching" value="Single"> Single</label>
+<label><input type="radio" name="stitching" value="Double"> Double</label>
+<label><input type="radio" name="stitching" value="Design"> Design</label>
+</div>
+
+<h3>Kameez</h3>
+<div class="radio">
+<label><input type="radio" name="daman" value="Gol Daman"> Gol Daman</label>
+<label><input type="radio" name="daman" value="Choras Daman"> Choras Daman</label>
+</div>
+<div class="row"><div><label>Lambai</label><input id="k_lambai"></div><div><label>Bazu</label><input id="k_bazu"></div></div>
+<div class="row"><div><label>Tira</label><input id="k_tira"></div><div><label>Losing</label><input id="k_losing"></div></div>
+<div class="row"><div><label>Chat</label><input id="k_chat"></div><div><label>Bain / Collar</label><input id="k_bain"></div></div>
+<div class="row"><div><label>Cuff</label><input id="k_cuff"></div><div><label>Kandha</label><input id="k_kandha"></div></div>
+
+<h3>Shalwar / Pajama</h3>
+<div class="radio">
+<label><input type="radio" name="shalwarType" value="Kali Shalwar"> Kali Shalwar</label>
+<label><input type="radio" name="shalwarType" value="Gudi Cut"> Gudi Cut</label>
+</div>
+<div class="row"><div><label>Lambai</label><input id="s_lambai"></div><div><label>Pouncha</label><input id="s_pouncha"></div><div><label>Ghera</label><input id="s_ghera"></div></div>
+
+<h3>Pocket Option ✓</h3>
+<div class="check">
+<label><input type="checkbox" class="pocket" value="Side Pocket"> Side Pocket</label><br>
+<label><input type="checkbox" class="pocket" value="Front Pocket"> Front Pocket</label><br>
+<label><input type="checkbox" class="pocket" value="Shalwar Pocket"> Shalwar Pocket</label><br>
+<label><input type="checkbox" class="pocket" value="Pajama Pant Pockets"> Pajama Pant Pockets</label>
+</div>
+<button onclick="saveCustomer()">💾 SAVE CUSTOMER</button>
+</div>
+
+<div class="box"><h3>Saved Customers</h3><div id="list"></div></div>
+
+<script>
+let customers=JSON.parse(localStorage.getItem('tailorData')||'[]');
+function nextSerial(){return customers.length?Math.max(...customers.map(c=>c.serial))+1:1;}
+function updateSerial(){document.getElementById('serial').value=nextSerial();}
+function getRadio(n){let r=document.querySelector(`input[name="${n}"]:checked`);return r?r.value:'';}
+function saveCustomer(){
+let name=document.getElementById('name').value.trim();
+if(!name){alert('Customer Name lazmi hai');return;}
+let c={serial:nextSerial(),name,mobile:mobile.value,reference:reference.value,stitching:getRadio('stitching'),daman:getRadio('daman'),k_lambai:k_lambai.value,k_bazu:k_bazu.value,k_tira:k_tira.value,k_losing:k_losing.value,k_chat:k_chat.value,k_bain:k_bain.value,k_cuff:k_cuff.value,k_kandha:k_kandha.value,shalwarType:getRadio('shalwarType'),s_lambai:s_lambai.value,s_pouncha:s_pouncha.value,s_ghera:s_ghera.value,pockets:[...document.querySelectorAll('.pocket:checked')].map(p=>p.value)};
+customers.push(c);localStorage.setItem('tailorData',JSON.stringify(customers));
+alert('Save ho gaya! Serial No: '+c.serial);location.reload();
+}
+function downloadBackup(){
+let blob=new Blob([JSON.stringify(customers,null,2)],{type:'application/json'});
+let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stitch-by-ah-backup.json';a.click();
+}
+function restoreBackup(e){
